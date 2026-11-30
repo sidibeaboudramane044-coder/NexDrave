@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roulons – location et vente de véhicules</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12343b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roulons">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f2;--surface:#fff;--ink:#16282c;--mute:#5d6c6f;--line:#d9ded8;--brand:#12343b;--brand-ink:#fff;--accent:#f2b705;--accent-ink:#16282c;--sale:#b23a48;--ok:#2f7d55;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1e;--surface:#172a2e;--ink:#eef2ee;--mute:#9fb0b2;--line:#2b4146;--brand:#0a1517;--brand-ink:#eef2ee;--sale:#e0707c;--ok:#5fc08b}}
+:root[data-theme="dark"]{--bg:#0f1b1e;--surface:#172a2e;--ink:#eef2ee;--mute:#9fb0b2;--line:#2b4146;--brand:#0a1517;--brand-ink:#eef2ee;--sale:#e0707c;--ok:#5fc08b}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Archivo,system-ui,sans-serif;max-width:560px;margin-inline:auto;min-height:100vh;padding-bottom:84px}
+header{background:var(--brand);color:var(--brand-ink);padding:18px 18px 16px;border-bottom:6px solid var(--accent)}
+header h1{margin:0;font-weight:800;font-size:26px;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--brand-ink);opacity:.75;font-size:14px}
+main{padding:16px}
+h2{font-size:20px;margin:0 0 12px;font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px Archivo,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.photo{height:150px;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#dfe7e3,#c4d2cd);background-size:cover;background-position:center}
+.body{padding:12px 14px 14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.title{font-weight:800;font-size:18px;margin:0}
+.price{font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:4px;color:#fff}
+.tag.loc{background:var(--brand)}.tag.sale{background:var(--sale)}
+.meta{color:var(--mute);font-size:14px;margin:6px 0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:600 15px Archivo,sans-serif;border-radius:8px;padding:10px 14px;border:1.5px solid var(--brand);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;font:inherit;padding:11px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;display:flex;background:var(--brand);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{flex:1;text-align:center;padding:12px 4px 10px;color:var(--brand-ink);opacity:.7;font-size:13px;font-weight:600;text-decoration:none;border-top:3px solid transparent}
+nav a[aria-current="page"]{opacity:1;border-top-color:var(--accent)}
+nav span{display:block;font-size:20px}
+.notice{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--mute);text-align:center}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:5}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;background:var(--surface);font-weight:400}
+.opt input{width:auto;margin-top:3px}
+.opt b{display:block}
+.opt small{color:var(--mute)}
+.stat{display:flex;gap:18px;color:var(--mute);font-size:14px;margin-top:6px}
+:root{--tint:#fff3c4;--tint-line:#d99a00;--hd1:#1d5560;--hd2:#0d262c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tint:#33381f;--tint-line:#f2b705;--hd1:#12343b;--hd2:#081315}}
+:root[data-theme="dark"]{--tint:#33381f;--tint-line:#f2b705;--hd1:#12343b;--hd2:#081315}
+body,button,.btn,.chip,input,select,nav a{font-family:Figtree,system-ui,sans-serif}
+h1,h2,.title,.price{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;letter-spacing:-.01em}
+header{background:linear-gradient(160deg,var(--hd1),var(--hd2))}
+header h1{font-size:30px}
+h2{font-size:22px}
+.title{font-size:19px;font-weight:600}
+h2.sec{display:flex;align-items:center;gap:10px}
+h2.sec::before{content:"";width:6px;height:24px;background:var(--accent);border-radius:3px}
+.opt{border-radius:12px;padding:14px;gap:12px;transition:background .2s,border-color .2s}
+.opt b{font-size:16px;margin-bottom:2px}
+.opt input{accent-color:var(--tint-line);width:20px;height:20px;flex:none}
+.opt:has(input:checked){background:var(--tint);border-color:var(--tint-line);box-shadow:0 0 0 1px var(--tint-line)}
+</style>
+</head>
+<body>
+<header><h1>Roulons</h1><p>Louez ou achetez un véhicule près de chez vous</p><button id="inst" class="primary" hidden style="margin-top:10px">Installer l’application</button></header>
+<main id="app"></main>
+<nav>
+<a href="#annonces"><span>🚗</span>Annonces</a>
+<a href="#publier"><span>＋</span>Publier</a>
+<a href="#demandes"><span>📩</span>Demandes</a>
+<a href="#compte"><span>👤</span>Compte</a>
+</nav>
+<div id="toast" class="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Collez ici la configuration web de votre projet Firebase (Paramètres du projet > Vos applications)
+var FIREBASE_CONFIG={apiKey:"AIzaSyCUbW_nx-cpB0-I1_Z86kJEsh1jceJX5N4",authDomain:"nexdrive-12f14.firebaseapp.com",projectId:"nexdrive-12f14",storageBucket:"nexdrive-12f14.firebasestorage.app",messagingSenderId:"843206341770",appId:"1:843206341770:web:9bbadb26364c992a656973"};
+var CATS=["Tous","Voiture","Moto","Camionnette","Camion","Vélo"];
+var ICON={Voiture:"🚗",Moto:"🏍️",Camionnette:"🚐",Camion:"🚚","Vélo":"🚲"};
+var S={q:"",reqs:[],uid:null,likes:{},myLikes:{},rates:{},myRates:{},raw:[],ans:{},cat:"Tous",mode:"Tous",account:null,follows:{},security:"email",
+cars:[],photos:{}};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t){var e=document.getElementById("toast");e.textContent=t;e.hidden=false;setTimeout(function(){e.hidden=true},2200)}
+function nav(){var h=location.hash.slice(1)||"annonces";document.querySelectorAll("nav a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+(h.indexOf("v-")===0?"annonces":h)?"page":"false")});return h}
+function listing(){
+var q=S.q.toLowerCase();var l=S.cars.filter(function(c){return(S.cat==="Tous"||c.cat===S.cat)&&(S.mode==="Tous"||c.mode===S.mode)&&(!q||(c.place+" "+c.model).toLowerCase().indexOf(q)>-1)});
+var h='<h2>Annonces</h2><input id="q" type="search" aria-label="Rechercher par ville ou modèle" placeholder="Rechercher une ville ou un modèle" value="'+esc(S.q)+'" style="margin-bottom:12px"><div class="chips" role="group" aria-label="Catégories">'+CATS.map(function(c){return'<button class="chip" aria-pressed="'+(S.cat===c)+'" data-cat="'+c+'">'+c+'</button>'}).join("")+'</div>';
+h+='<div class="chips" role="group" aria-label="Type">'+["Tous","Location","Vente"].map(function(c){return'<button class="chip" aria-pressed="'+(S.mode===c)+'" data-mode="'+c+'">'+(c==="Tous"?"Location et vente":c)+'</button>'}).join("")+'</div>';
+if(!l.length)h+='<div class="notice">Aucun véhicule dans cette catégorie. Essayez un autre filtre ou publiez le vôtre.</div>';
+l.forEach(function(c){
+var p=S.photos[c.id];
+h+='<article class="card"><div class="photo"'+(p?' style="background-image:url('+p+')"':'')+' role="img" aria-label="Photo de '+esc(c.model)+'">'+(p?'':ICON[c.cat])+'</div><div class="body"><div class="row"><h3 class="title">'+esc(c.model)+'</h3><span class="price">'+esc(c.price)+'</span></div>';
+h+='<div class="meta"><span class="tag '+(c.mode==="Vente"?"sale":"loc")+'">'+(c.mode==="Vente"?"À vendre":"À louer")+'</span> <span class="tag" style="background:var(--ok)">'+esc(c.cond||"Occasion")+'</span> &nbsp;'+esc(c.place)+'<br>'+avatar(c)+esc(c.owner)+(c.pro?' (entreprise) '+stars(c.ownerId):'')+'</div>';
+h+='<div class="btns"><a class="btn primary" href="tel:'+esc(c.phone.replace(/\s/g,""))+'">Appeler</a><button data-det="'+c.id+'">Détails</button><button data-show="'+c.id+'">Voir le numéro</button><button data-follow="'+esc(c.owner)+'">'+(S.follows[c.owner]?'Abonné ✓':'Suivre')+'</button><button data-like="'+esc(c.id)+'" aria-label="J’aime">'+(S.myLikes[c.id]?'♥':'♡')+' '+(S.likes[c.id]||0)+'</button>'+(S.uid&&c.ownerId===S.uid?'<button data-del="'+esc(c.id)+'">Supprimer</button>':'')+'</div></div></article>'});
+return h}
+function publish(){
+if(S.account&&S.account.type==="Visiteur")return'<h2>Publier un véhicule</h2><div class="notice">Votre compte est un compte visiteur : il permet de louer ou d’acheter, pas de publier. Créez un compte propriétaire ou entreprise pour publier.</div>';
+if(!S.account)return'<h2>Publier un véhicule</h2><div class="notice">Créez d’abord un compte propriétaire ou entreprise pour publier une annonce.<div class="btns" style="justify-content:center;margin-top:12px"><a class="btn primary" href="#compte">Créer un compte</a></div></div>';
+return'<h2>Publier un véhicule</h2><form id="pub" onsubmit="return false"><label for="f-photo">Photos du véhicule (jusqu’à 4)</label><input id="f-photo" type="file" accept="image/*" multiple><label for="f-cond">État du véhicule</label><select id="f-cond"><option>Occasion</option><option>Neuf</option></select><label for="f-model">Modèle</label><input id="f-model" required placeholder="Ex. Toyota Yaris 2019"><label for="f-cat">Catégorie</label><select id="f-cat">'+CATS.slice(1).map(function(c){return'<option>'+c+'</option>'}).join("")+'</select><label for="f-mode">Je souhaite</label><select id="f-mode"><option>Location</option><option>Vente</option></select><label for="f-price">Prix</label><input id="f-price" placeholder="Ex. 20 000 / jour ou 3 500 000"><label for="f-place">Lieu de location ou d’achat</label><input id="f-place" required placeholder="Ville, quartier"><label for="f-phone">Numéro de contact</label><input id="f-phone" type="tel" value="'+esc(S.account.phone)+'" required><div class="btns" style="margin-top:18px"><button class="primary" id="go">Publier l’annonce</button></div></form>'}
+function account(){
+if(!S.account)return'<h2>Créer un compte</h2><form onsubmit="return false">'+(S.uid?'':'<label for="a-mail">E-mail</label><input id="a-mail" type="email" autocomplete="email"><label for="a-pw">Mot de passe (6 caractères minimum)</label><input id="a-pw" type="password" autocomplete="current-password">')+'<label for="a-type">Vous êtes</label><select id="a-type"><option value="Propriétaire">Particulier : je revends ou loue mon véhicule</option><option value="Entreprise">Entreprise : je présente mes véhicules</option><option value="Visiteur">Visiteur : je veux louer ou acheter</option></select><label for="a-name">Nom ou nom de l’entreprise</label><input id="a-name"><label for="a-phone">Numéro de téléphone (facultatif pour un visiteur)</label><input id="a-phone" type="tel"><label for="a-av">Photo de profil (facultatif)</label><input id="a-av" type="file" accept="image/*"><div class="btns" style="margin-top:18px"><button class="primary" id="mk">Créer mon compte</button>'+(S.uid?'':'<button id="login">Se connecter</button>')+'</div>'+(S.uid?'':'<p class="meta">Déjà inscrit ? Saisissez seulement votre e-mail et votre mot de passe, puis touchez « Se connecter ».</p>')+'</form>';
+var mine=S.cars.filter(function(c){return c.ownerId===(S.uid||"local")}).length,n=Object.keys(S.follows).length;
+return'<h2>Mon compte</h2><div class="card"><div class="body"><p class="title">'+(okImg(S.account.avatar)?'<img src="'+esc(S.account.avatar)+'" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px">':'')+esc(S.account.name)+'</p><div class="meta">'+esc(S.account.type)+(S.account.phone?' · '+esc(S.account.phone):'')+(S.account.type==="Entreprise"?'<br>Ma note : '+stars(S.uid):'')+'</div><label for="chg-av">Changer ma photo de profil</label><input id="chg-av" type="file" accept="image/*"><div class="stat"><span>'+mine+' annonce(s)</span><span>'+n+' abonnement(s)</span></div></div></div><h2 class="sec">Paramètres de sécurité</h2><fieldset style="border:0;padding:0;margin:0 0 14px"><label class="opt"><input type="radio" name="sec" value="email"'+(S.security==="email"?" checked":"")+'><span><b>💬 Vérification par SMS</b><small>Un code est envoyé à chaque connexion.</small></span></label><label class="opt"><input type="radio" name="sec" value="pin"'+(S.security==="pin"?" checked":"")+'><span><b>🔒 Code PIN</b><small>Un code à 4 chiffres pour ouvrir l’application.</small></span></label><label class="opt"><input type="radio" name="sec" value="none"'+(S.security==="none"?" checked":"")+'><span><b>🔓 Aucune</b><small>Connexion directe, sans vérification.</small></span></label></fieldset><div class="btns"><button id="out">Se déconnecter</button></div>'}
+function fd(d){return d.split("-").reverse().join("/")}
+function rcard(r,own){var col=r.status==="Acceptée"?"var(--ok)":r.status==="Refusée"?"var(--sale)":"var(--mute)";
+var what=r.mode==="Vente"?"Offre : "+esc(r.offer):"Du "+fd(r.from)+" au "+fd(r.to);
+var h='<article class="card"><div class="body"><div class="row"><h3 class="title">'+esc(r.model)+'</h3><span class="price" style="color:'+col+'">'+r.status+'</span></div><div class="meta">'+(own?'De '+esc(r.by):'À '+esc(r.owner))+(r.demo?' (exemple)':'')+'<br>'+what+'<br>Paiement : '+esc(r.pay)+'</div>';
+if(own&&r.status==="En attente")h+='<div class="btns"><button class="primary" data-dec="'+r.id+':Acceptée">Accepter</button><button data-dec="'+r.id+':Refusée">Refuser</button></div>';
+return h+'</div></article>'}
+function requests(){if(!S.account)return'<h2>Mes demandes</h2><div class="notice">Créez un compte pour recevoir et envoyer des demandes.<div class="btns" style="justify-content:center;margin-top:12px"><a class="btn primary" href="#compte">Créer un compte</a></div></div>';
+var me=S.uid||"local",rec=S.reqs.filter(function(r){return r.ownerId===me}),sent=S.reqs.filter(function(r){return r.byId===me});
+var h='<h2>Demandes reçues ('+rec.length+')</h2>';
+h+=rec.length?rec.map(function(r){return rcard(r,true)}).join(""):'<div class="notice">Aucune demande reçue. Elles apparaissent ici quand quelqu’un réserve ou fait une offre sur l’un de vos véhicules. Publiez une annonce pour voir un exemple.</div>';
+h+='<h2 style="margin-top:22px">Demandes envoyées ('+sent.length+')</h2>';
+h+=sent.length?sent.map(function(r){return rcard(r,false)}).join(""):'<div class="notice">Vous n’avez rien envoyé pour l’instant.</div>';return h}
+function detail(id){var c=S.cars.find(function(x){return x.id==id});if(!c)return listing();var p=S.photos[c.id],v=c.mode==="Vente";
+var h='<p><a href="#annonces">← Retour aux annonces</a></p><article class="card">'+gallery(c)+'<div class="body"><div class="row"><h2 style="margin:0">'+esc(c.model)+'</h2><span class="price">'+esc(c.price)+'</span></div><div class="meta"><span class="tag '+(v?'sale':'loc')+'">'+(v?'À vendre':'À louer')+'</span></div>';
+h+='<p style="margin:0 0 4px"><b>Catégorie :</b> '+c.cat+'</p><p style="margin:0 0 4px"><b>'+(v?'Lieu d’achat :':'Lieu de location :')+'</b> '+esc(c.place)+'</p><p style="margin:0 0 4px"><b>'+(c.pro?'Entreprise :':'Propriétaire :')+'</b> '+esc(c.owner)+'</p><p style="margin:0 0 12px"><b>Contact :</b> '+esc(c.phone)+'</p><div class="btns"><a class="btn primary" href="tel:'+esc(c.phone.replace(/\s/g,""))+'">Appeler</a><button data-follow="'+esc(c.owner)+'">'+(S.follows[c.owner]?'Abonné ✓':'Suivre')+'</button></div></div></article>';
+h+=extras(c);h+='<h2>'+(v?'Faire une offre':'Réserver')+'</h2><form onsubmit="return false">';
+if(v)h+='<label for="r-offer">Votre offre</label><input id="r-offer" inputmode="numeric" placeholder="Montant proposé">';
+else h+='<label for="r-from">Du</label><input id="r-from" type="date"><label for="r-to">Au</label><input id="r-to" type="date">';
+h+='<label for="r-pay">Paiement</label><select id="r-pay"><option>Mobile Money</option><option>Espèces à la remise</option><option>Carte bancaire</option></select><div class="btns" style="margin-top:16px"><button class="primary" data-req="'+c.id+'">'+(v?'Envoyer l’offre':'Envoyer la demande')+'</button></div><p class="meta">Version de démonstration : aucun paiement réel n’est effectué.</p></form>';return h}
+function render(){var h=nav(),a=document.getElementById("app");a.innerHTML=h.indexOf("v-")===0?detail(h.slice(2)):h==="demandes"?requests():h==="publier"?publish():h==="compte"?account():listing();window.scrollTo(0,0)}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+if(t.dataset.cat){S.cat=t.dataset.cat;render()}
+else if(t.dataset.mode){S.mode=t.dataset.mode;render()}
+else if(t.dataset.show){var c=S.cars.find(function(x){return x.id==t.dataset.show});t.textContent=c.phone}
+else if(t.dataset.follow){var o=t.dataset.follow;if(!S.account){toast("Créez un compte pour suivre un vendeur");return}
+if(S.follows[o]){delete S.follows[o];t.textContent="Suivre"}else{S.follows[o]=1;t.textContent="Abonné ✓";toast("Vous suivez "+o)}saveProfile()}
+else if(t.id==="mk"){signup()}
+else if(t.id==="login"){login()}
+else if(t.dataset.det){location.hash="#v-"+t.dataset.det}
+else if(t.dataset.like){toggleLike(t.dataset.like)}
+else if(t.dataset.rate){var rp=t.dataset.rate.split(":");rate(rp[0],+rp[1])}
+else if(t.dataset.rep){report(t.dataset.rep,t)}
+else if(t.dataset.del){if(t.dataset.ok){delCar(t.dataset.del)}else{t.dataset.ok="1";t.textContent="Confirmer ?"}}
+else if(t.dataset.dec){var pr=t.dataset.dec.split(":");setStatus(pr[0],pr[1]);S.reqs.forEach(function(r){if(r.id==pr[0])r.status=pr[1]});toast("Demande "+pr[1].toLowerCase());render()}
+else if(t.dataset.req){var c2=S.cars.find(function(x){return x.id==t.dataset.req}),of=document.getElementById("r-offer"),fr=document.getElementById("r-from"),to=document.getElementById("r-to");
+if(!S.account){toast("Créez un compte pour continuer");return}
+if(of&&!of.value.trim()){toast("Indiquez le montant de votre offre");return}
+if(fr&&(!fr.value||!to.value||to.value<fr.value)){toast("Choisissez des dates valides");return}
+var rq={id:String(Date.now()),at:Date.now(),carId:c2.id,model:c2.model,owner:c2.owner,ownerId:c2.ownerId||"",by:S.account.name,byId:S.uid||"local",mode:c2.mode,from:fr?fr.value:"",to:to?to.value:"",offer:of?of.value.trim():"",pay:document.getElementById("r-pay").value,status:"En attente"};sendReq(rq);
+t.disabled=true;t.textContent="Envoyé ✓";toast("Demande envoyée à "+c2.owner)}
+else if(t.id==="out"){auth.signOut()}
+else if(t.id==="go"){var m=document.getElementById("f-model").value.trim(),pl=document.getElementById("f-place").value.trim();
+if(!m||!pl){toast("Indiquez le modèle et le lieu");return}
+var id=String(Date.now()),f=Array.prototype.slice.call(document.getElementById("f-photo").files,0,4);
+var car={id:id,at:Date.now(),ownerId:S.uid||"local",cond:document.getElementById("f-cond").value,model:m,cat:document.getElementById("f-cat").value,mode:document.getElementById("f-mode").value,price:document.getElementById("f-price").value||"Prix à discuter",place:pl,phone:document.getElementById("f-phone").value,owner:S.account.name,pro:S.account.type==="Entreprise"};
+var done=function(){addCar(car);S.cat="Tous";S.mode="Tous";location.hash="#annonces";render();toast("Annonce publiée")};
+if(f.length){var ps=[],i=0;(function nx(){if(i>=f.length){car.photos=ps;car.photo=ps[0]||null;if(ps[0])S.photos[id]=ps[0];done();return}compress(f[i++],function(u){if(u)ps.push(u);nx()})})()}else done()}});
+document.addEventListener("input",function(e){if(e.target.id==="q"){S.q=e.target.value;var p=e.target.selectionStart;render();var n=document.getElementById("q");n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener("change",function(e){if(e.target.id==="chg-av"&&e.target.files[0]){compress(e.target.files[0],function(u){if(u){S.account.avatar=u;saveProfile();render()}},96)}if(e.target.name==="sec"){S.security=e.target.value;saveProfile();toast("Sécurité mise à jour")}});
+var auth=null,fs=null;
+function val(i){var e=document.getElementById(i);return e?e.value.trim():""}
+function fail(e){var c=(e&&e.code)||"",m={"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"E-mail ou mot de passe incorrect","auth/user-not-found":"Aucun compte avec cet e-mail","auth/email-already-in-use":"Cet e-mail est déjà inscrit : touchez Se connecter","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"Adresse e-mail invalide","auth/network-request-failed":"Pas de connexion internet","permission-denied":"Action non autorisée"};toast(m[c]||"Action impossible")}
+function compress(file,cb,mx){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,(mx||480)/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",.6))};im.onerror=function(){cb(null)};im.src=r.result};r.onerror=function(){cb(null)};r.readAsDataURL(file)}
+function soft(force){var h=location.hash.slice(1)||"annonces";if((h==="publier"||h==="compte")&&force!=="auth")return;if(!force&&h.indexOf("v-")===0)return;var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="SELECT")&&force!=="auth")return;var y=window.scrollY;render();window.scrollTo(0,y)}
+function okImg(u){return typeof u==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)}
+function avatar(c){return okImg(c.ownerAvatar)?'<img src="'+esc(c.ownerAvatar)+'" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">':''}
+function stars(id){var r=S.rates[id];return r&&r.n?'★ '+(r.sum/r.n).toFixed(1)+' ('+r.n+')':'☆ pas encore noté'}
+function gallery(c){var a=(c.photos&&c.photos.length?c.photos:[S.photos[c.id]]).filter(okImg);if(!a.length)return'<div class="photo" style="height:200px" role="img" aria-label="Photo de '+esc(c.model)+'">'+ICON[c.cat]+'</div>';return'<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory">'+a.map(function(u,i){return'<img src="'+esc(u)+'" alt="Photo '+(i+1)+' de '+esc(c.model)+'" style="flex:none;width:100%;height:220px;object-fit:cover;scroll-snap-align:start">'}).join("")+'</div>'+(a.length>1?'<p class="meta" style="margin:6px 14px 0">'+a.length+' photos : faites défiler</p>':'')}
+function extras(c){var me=S.uid,h='<div class="card"><div class="body"><p style="margin:0 0 6px"><b>État :</b> '+esc(c.cond||"Occasion")+'</p>';
+if(c.pro){h+='<p style="margin:0 0 6px"><b>Note de l’entreprise :</b> '+stars(c.ownerId)+'</p>';if(me&&me!==c.ownerId)h+='<div class="btns" role="group" aria-label="Noter l’entreprise">'+[1,2,3,4,5].map(function(n){return'<button data-rate="'+esc(c.ownerId)+':'+n+'" aria-pressed="'+((S.myRates[c.ownerId]||0)===n)+'">'+n+'★</button>'}).join("")+'</div>';else if(!me)h+='<p class="meta">Connectez-vous pour noter.</p>'}
+h+='<div class="btns" style="margin-top:10px"><button data-like="'+esc(c.id)+'">'+(S.myLikes[c.id]?'♥':'♡')+' J’aime ('+(S.likes[c.id]||0)+')</button>'+(me&&me!==c.ownerId?'<button data-rep="'+esc(c.id)+'">Signaler cette annonce</button>':'')+'</div></div></div>';return h}
+async function loadCars(){try{var q=await fs.collection("cars").orderBy("at","desc").get();S.cars=q.docs.map(function(d){var o=d.data();o.id=d.id;return o});S.cars.forEach(function(c){if(okImg(c.photo))S.photos[c.id]=c.photo});S.loaded=true;soft(true)}catch(e){fail(e)}}
+async function loadReqs(){if(!S.uid){S.reqs=[];return}try{var a=await fs.collection("requests").where("ownerId","==",S.uid).get(),b=await fs.collection("requests").where("byId","==",S.uid).get(),m={};a.docs.concat(b.docs).forEach(function(d){var o=d.data();o.id=d.id;m[d.id]=o});S.reqs=Object.keys(m).map(function(k){return m[k]}).sort(function(x,y){return(y.at||0)-(x.at||0)})}catch(e){fail(e)}}
+async function loadProfile(){try{var d=await fs.collection("profiles").doc(S.uid).get();if(d.exists){var r=d.data();S.account={type:r.type,name:r.name,phone:r.phone,avatar:r.avatar||""};S.follows=r.follows||{};S.security=r.security||"email"}}catch(e){fail(e)}}
+async function saveProfile(){if(!S.uid||!S.account)return;try{await fs.collection("profiles").doc(S.uid).set({type:S.account.type,name:S.account.name,phone:S.account.phone,avatar:S.account.avatar||"",follows:S.follows,security:S.security})}catch(e){fail(e)}}
+async function addCar(c){try{var o={at:Date.now(),ownerId:S.uid,owner:S.account.name,pro:!!c.pro,cond:c.cond||"Occasion",ownerAvatar:S.account.avatar||"",model:c.model,cat:c.cat,mode:c.mode,price:c.price,place:c.place,phone:c.phone};if(c.photo)o.photo=c.photo;if(c.photos)o.photos=c.photos;await fs.collection("cars").add(o);loadCars()}catch(e){fail(e)}}
+async function delCar(id){try{await fs.collection("cars").doc(id).delete();loadCars()}catch(e){fail(e)}}
+async function sendReq(q){try{await fs.collection("requests").add({at:Date.now(),carId:q.carId,ownerId:q.ownerId,owner:q.owner,byId:S.uid,by:q.by,model:q.model,mode:q.mode,from:q.from||"",to:q.to||"",offer:q.offer||"",pay:q.pay,status:"En attente"});await loadReqs();soft(false)}catch(e){fail(e)}}
+async function setStatus(id,st){try{await fs.collection("requests").doc(id).update({status:st})}catch(e){fail(e)}}
+async function signup(){var n=val("a-name"),p=val("a-phone");var ty=document.getElementById("a-type").value;if(!n||(!p&&ty!=="Visiteur")){toast("Renseignez votre nom et votre numéro");return}
+if(!S.uid){var mail=val("a-mail"),pw=document.getElementById("a-pw").value;if(!mail||pw.length<6){toast("E-mail et mot de passe (6 caractères min.) requis");return}
+try{var r=await auth.createUserWithEmailAndPassword(mail,pw);S.uid=r.user.uid}catch(e){return fail(e)}}
+var af=document.getElementById("a-av").files[0],av=await new Promise(function(ok){if(af)compress(af,ok,96);else ok("")});S.account={type:ty,name:n,phone:p,avatar:av||""};await saveProfile();toast("Compte créé");render()}
+async function login(){try{await auth.signInWithEmailAndPassword(val("a-mail"),document.getElementById("a-pw").value)}catch(e){fail(e)}}
+async function loadSocial(){try{var a=await fs.collection("likes").get(),b=await fs.collection("ratings").get();S.likes={};S.myLikes={};a.docs.forEach(function(d){var o=d.data();S.likes[o.carId]=(S.likes[o.carId]||0)+1;if(o.uid===S.uid)S.myLikes[o.carId]=1});S.rates={};S.myRates={};b.docs.forEach(function(d){var o=d.data(),r=S.rates[o.ownerId]||(S.rates[o.ownerId]={sum:0,n:0});r.sum+=o.stars;r.n++;if(o.uid===S.uid)S.myRates[o.ownerId]=o.stars})}catch(e){}}
+async function toggleLike(id){if(!S.uid){toast("Connectez-vous pour aimer");return}var ref=fs.collection("likes").doc(id+"_"+S.uid);try{if(S.myLikes[id])await ref.delete();else await ref.set({carId:id,uid:S.uid});await loadSocial();soft("auth")}catch(e){fail(e)}}
+async function rate(oid,n){if(!S.uid){toast("Connectez-vous pour noter");return}try{await fs.collection("ratings").doc(oid+"_"+S.uid).set({ownerId:oid,uid:S.uid,stars:n});await loadSocial();toast("Merci pour votre note");soft("auth")}catch(e){fail(e)}}
+async function report(id,b){if(!S.uid){toast("Connectez-vous pour signaler");return}try{await fs.collection("reports").doc(id+"_"+S.uid).set({carId:id,uid:S.uid,reason:"Fausse publication",at:Date.now()});b.disabled=true;b.textContent="Signalée ✓";toast("Merci, nous allons vérifier")}catch(e){fail(e)}}
+(function(){if(!window.firebase||FIREBASE_CONFIG.apiKey.indexOf("COLLEZ")===0){toast("Renseignez FIREBASE_CONFIG dans index.html");return}
+firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();
+auth.onAuthStateChanged(function(u){S.uid=u?u.uid:null;setTimeout(async function(){if(u){await loadProfile();await loadReqs()}else{S.account=null;S.follows={};S.reqs=[]}await loadSocial();soft("auth")},0)});
+loadCars()})();
+window.addEventListener("hashchange",render);render();
+</script>
+</body>
+</html>
