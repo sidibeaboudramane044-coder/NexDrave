@@ -78,6 +78,7 @@ h2.sec::before{content:"";width:6px;height:24px;background:var(--accent);border-
 <a href="#annonces"><span>🚗</span>Annonces</a>
 <a href="#publier"><span>＋</span>Publier</a>
 <a href="#demandes"><span>📩</span>Demandes</a>
+<a href="#moderation" id="navmod" hidden><span>🛡️</span>Modération</a>
 <a href="#compte"><span>👤</span>Compte</a>
 </nav>
 <div id="toast" class="toast" hidden></div>
@@ -89,11 +90,11 @@ h2.sec::before{content:"";width:6px;height:24px;background:var(--accent);border-
 var FIREBASE_CONFIG={apiKey:"AIzaSyCUbW_nx-cpB0-I1_Z86kJEsh1jceJX5N4",authDomain:"nexdrive-12f14.firebaseapp.com",projectId:"nexdrive-12f14",storageBucket:"nexdrive-12f14.firebasestorage.app",messagingSenderId:"843206341770",appId:"1:843206341770:web:9bbadb26364c992a656973"};
 var CATS=["Tous","Voiture","Moto","Camionnette","Camion","Vélo"];
 var ICON={Voiture:"🚗",Moto:"🏍️",Camionnette:"🚐",Camion:"🚚","Vélo":"🚲"};
-var S={q:"",reqs:[],uid:null,likes:{},myLikes:{},rates:{},myRates:{},raw:[],ans:{},cat:"Tous",mode:"Tous",account:null,follows:{},security:"email",
+var S={q:"",reqs:[],uid:null,isAdmin:false,reports:[],likes:{},myLikes:{},rates:{},myRates:{},raw:[],ans:{},cat:"Tous",mode:"Tous",account:null,follows:{},security:"email",
 cars:[],photos:{}};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(t){var e=document.getElementById("toast");e.textContent=t;e.hidden=false;setTimeout(function(){e.hidden=true},2200)}
-function nav(){var h=location.hash.slice(1)||"annonces";document.querySelectorAll("nav a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+(h.indexOf("v-")===0?"annonces":h)?"page":"false")});return h}
+function nav(){var h=location.hash.slice(1)||"annonces";document.getElementById("navmod").hidden=!S.isAdmin;document.querySelectorAll("nav a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+(h.indexOf("v-")===0?"annonces":h)?"page":"false")});return h}
 function listing(){
 var q=S.q.toLowerCase();var l=S.cars.filter(function(c){return(S.cat==="Tous"||c.cat===S.cat)&&(S.mode==="Tous"||c.mode===S.mode)&&(!q||(c.place+" "+c.model).toLowerCase().indexOf(q)>-1)});
 var h='<h2>Annonces</h2><input id="q" type="search" aria-label="Rechercher par ville ou modèle" placeholder="Rechercher une ville ou un modèle" value="'+esc(S.q)+'" style="margin-bottom:12px"><div class="chips" role="group" aria-label="Catégories">'+CATS.map(function(c){return'<button class="chip" aria-pressed="'+(S.cat===c)+'" data-cat="'+c+'">'+c+'</button>'}).join("")+'</div>';
@@ -112,7 +113,7 @@ return'<h2>Publier un véhicule</h2><form id="pub" onsubmit="return false"><labe
 function account(){
 if(!S.account)return'<h2>Créer un compte</h2><form onsubmit="return false">'+(S.uid?'':'<label for="a-mail">E-mail</label><input id="a-mail" type="email" autocomplete="email"><label for="a-pw">Mot de passe (6 caractères minimum)</label><input id="a-pw" type="password" autocomplete="current-password">')+'<label for="a-type">Vous êtes</label><select id="a-type"><option value="Propriétaire">Particulier : je revends ou loue mon véhicule</option><option value="Entreprise">Entreprise : je présente mes véhicules</option><option value="Visiteur">Visiteur : je veux louer ou acheter</option></select><label for="a-name">Nom ou nom de l’entreprise</label><input id="a-name"><label for="a-phone">Numéro de téléphone (facultatif pour un visiteur)</label><input id="a-phone" type="tel"><label for="a-av">Photo de profil (facultatif)</label><input id="a-av" type="file" accept="image/*"><div class="btns" style="margin-top:18px"><button class="primary" id="mk">Créer mon compte</button>'+(S.uid?'':'<button id="login">Se connecter</button>')+'</div>'+(S.uid?'':'<p class="meta">Déjà inscrit ? Saisissez seulement votre e-mail et votre mot de passe, puis touchez « Se connecter ».</p>')+'</form>';
 var mine=S.cars.filter(function(c){return c.ownerId===(S.uid||"local")}).length,n=Object.keys(S.follows).length;
-return'<h2>Mon compte</h2><div class="card"><div class="body"><p class="title">'+(okImg(S.account.avatar)?'<img src="'+esc(S.account.avatar)+'" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px">':'')+esc(S.account.name)+'</p><div class="meta">'+esc(S.account.type)+(S.account.phone?' · '+esc(S.account.phone):'')+(S.account.type==="Entreprise"?'<br>Ma note : '+stars(S.uid):'')+'</div><label for="chg-av">Changer ma photo de profil</label><input id="chg-av" type="file" accept="image/*"><div class="stat"><span>'+mine+' annonce(s)</span><span>'+n+' abonnement(s)</span></div></div></div><h2 class="sec">Paramètres de sécurité</h2><fieldset style="border:0;padding:0;margin:0 0 14px"><label class="opt"><input type="radio" name="sec" value="email"'+(S.security==="email"?" checked":"")+'><span><b>💬 Vérification par SMS</b><small>Un code est envoyé à chaque connexion.</small></span></label><label class="opt"><input type="radio" name="sec" value="pin"'+(S.security==="pin"?" checked":"")+'><span><b>🔒 Code PIN</b><small>Un code à 4 chiffres pour ouvrir l’application.</small></span></label><label class="opt"><input type="radio" name="sec" value="none"'+(S.security==="none"?" checked":"")+'><span><b>🔓 Aucune</b><small>Connexion directe, sans vérification.</small></span></label></fieldset><div class="btns"><button id="out">Se déconnecter</button></div>'}
+return'<h2>Mon compte</h2><div class="card"><div class="body"><p class="title">'+(okImg(S.account.avatar)?'<img src="'+esc(S.account.avatar)+'" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px">':'')+esc(S.account.name)+'</p><div class="meta">'+esc(S.account.type)+(S.account.phone?' · '+esc(S.account.phone):'')+(S.account.type==="Entreprise"?'<br>Ma note : '+stars(S.uid):'')+'</div><label for="chg-av">Changer ma photo de profil</label><input id="chg-av" type="file" accept="image/*"><p class="meta" style="word-break:break-all">Mon identifiant : '+esc(S.uid||"")+'</p><div class="stat"><span>'+mine+' annonce(s)</span><span>'+n+' abonnement(s)</span></div></div></div><h2 class="sec">Paramètres de sécurité</h2><fieldset style="border:0;padding:0;margin:0 0 14px"><label class="opt"><input type="radio" name="sec" value="email"'+(S.security==="email"?" checked":"")+'><span><b>💬 Vérification par SMS</b><small>Un code est envoyé à chaque connexion.</small></span></label><label class="opt"><input type="radio" name="sec" value="pin"'+(S.security==="pin"?" checked":"")+'><span><b>🔒 Code PIN</b><small>Un code à 4 chiffres pour ouvrir l’application.</small></span></label><label class="opt"><input type="radio" name="sec" value="none"'+(S.security==="none"?" checked":"")+'><span><b>🔓 Aucune</b><small>Connexion directe, sans vérification.</small></span></label></fieldset><div class="btns"><button id="out">Se déconnecter</button></div>'}
 function fd(d){return d.split("-").reverse().join("/")}
 function rcard(r,own){var col=r.status==="Acceptée"?"var(--ok)":r.status==="Refusée"?"var(--sale)":"var(--mute)";
 var what=r.mode==="Vente"?"Offre : "+esc(r.offer):"Du "+fd(r.from)+" au "+fd(r.to);
@@ -132,7 +133,7 @@ h+=extras(c);h+='<h2>'+(v?'Faire une offre':'Réserver')+'</h2><form onsubmit="r
 if(v)h+='<label for="r-offer">Votre offre</label><input id="r-offer" inputmode="numeric" placeholder="Montant proposé">';
 else h+='<label for="r-from">Du</label><input id="r-from" type="date"><label for="r-to">Au</label><input id="r-to" type="date">';
 h+='<label for="r-pay">Paiement</label><select id="r-pay"><option>Mobile Money</option><option>Espèces à la remise</option><option>Carte bancaire</option></select><div class="btns" style="margin-top:16px"><button class="primary" data-req="'+c.id+'">'+(v?'Envoyer l’offre':'Envoyer la demande')+'</button></div><p class="meta">Version de démonstration : aucun paiement réel n’est effectué.</p></form>';return h}
-function render(){var h=nav(),a=document.getElementById("app");a.innerHTML=h.indexOf("v-")===0?detail(h.slice(2)):h==="demandes"?requests():h==="publier"?publish():h==="compte"?account():listing();window.scrollTo(0,0)}
+function render(){var h=nav(),a=document.getElementById("app");a.innerHTML=h.indexOf("v-")===0?detail(h.slice(2)):h==="moderation"?moderation():h==="demandes"?requests():h==="publier"?publish():h==="compte"?account():listing();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
 if(t.dataset.cat){S.cat=t.dataset.cat;render()}
 else if(t.dataset.mode){S.mode=t.dataset.mode;render()}
@@ -145,6 +146,9 @@ else if(t.dataset.det){location.hash="#v-"+t.dataset.det}
 else if(t.dataset.like){toggleLike(t.dataset.like)}
 else if(t.dataset.rate){var rp=t.dataset.rate.split(":");rate(rp[0],+rp[1])}
 else if(t.dataset.rep){report(t.dataset.rep,t)}
+else if(t.dataset.view){location.hash="#v-"+t.dataset.view}
+else if(t.dataset.mdel){if(t.dataset.ok){modDelete(t.dataset.mdel)}else{t.dataset.ok="1";t.textContent="Confirmer ?"}}
+else if(t.dataset.mign){modIgnore(t.dataset.mign)}
 else if(t.dataset.del){if(t.dataset.ok){delCar(t.dataset.del)}else{t.dataset.ok="1";t.textContent="Confirmer ?"}}
 else if(t.dataset.dec){var pr=t.dataset.dec.split(":");setStatus(pr[0],pr[1]);S.reqs.forEach(function(r){if(r.id==pr[0])r.status=pr[1]});toast("Demande "+pr[1].toLowerCase());render()}
 else if(t.dataset.req){var c2=S.cars.find(function(x){return x.id==t.dataset.req}),of=document.getElementById("r-offer"),fr=document.getElementById("r-from"),to=document.getElementById("r-to");
@@ -187,13 +191,24 @@ if(!S.uid){var mail=val("a-mail"),pw=document.getElementById("a-pw").value;if(!m
 try{var r=await auth.createUserWithEmailAndPassword(mail,pw);S.uid=r.user.uid}catch(e){return fail(e)}}
 var af=document.getElementById("a-av").files[0],av=await new Promise(function(ok){if(af)compress(af,ok,96);else ok("")});S.account={type:ty,name:n,phone:p,avatar:av||""};await saveProfile();toast("Compte créé");render()}
 async function login(){try{await auth.signInWithEmailAndPassword(val("a-mail"),document.getElementById("a-pw").value)}catch(e){fail(e)}}
+function moderation(){if(!S.isAdmin)return'<h2>Modération</h2><div class="notice">Réservé aux administrateurs.</div>';
+var g={};S.reports.forEach(function(r){(g[r.carId]=g[r.carId]||[]).push(r)});
+var ids=Object.keys(g).sort(function(a,b){return g[b].length-g[a].length}),h='<h2>Signalements ('+ids.length+')</h2>';
+if(!ids.length)return h+'<div class="notice">Aucun signalement pour le moment.</div>';
+ids.forEach(function(id){var c=S.cars.find(function(x){return x.id===id}),n=g[id].length;
+h+='<article class="card"><div class="body"><div class="row"><h3 class="title">'+(c?esc(c.model):'Annonce déjà supprimée')+'</h3><span class="price" style="color:var(--sale)">'+n+' signalement'+(n>1?'s':'')+'</span></div>'+(c?'<div class="meta">'+esc(c.owner)+' · '+esc(c.place)+' · '+esc(c.mode)+'</div>':'')+'<div class="btns">'+(c?'<button data-view="'+esc(id)+'">Voir</button><button class="primary" data-mdel="'+esc(id)+'">Supprimer l’annonce</button>':'')+'<button data-mign="'+esc(id)+'">Ignorer</button></div></div></article>'});
+return h}
+async function loadReports(){var q=await fs.collection("reports").get();S.reports=q.docs.map(function(d){var o=d.data();o.id=d.id;return o})}
+async function loadAdmin(){S.isAdmin=false;S.reports=[];if(!S.uid)return;try{var a=await fs.collection("admins").doc(S.uid).get();if(!a.exists)return;S.isAdmin=true;await loadReports()}catch(e){}}
+async function modIgnore(carId){try{var q=await fs.collection("reports").where("carId","==",carId).get();await Promise.all(q.docs.map(function(d){return d.ref.delete()}));await loadReports();toast("Signalements effacés");soft("auth")}catch(e){fail(e)}}
+async function modDelete(carId){try{await fs.collection("cars").doc(carId).delete();await modIgnore(carId);await loadCars();toast("Annonce supprimée")}catch(e){fail(e)}}
 async function loadSocial(){try{var a=await fs.collection("likes").get(),b=await fs.collection("ratings").get();S.likes={};S.myLikes={};a.docs.forEach(function(d){var o=d.data();S.likes[o.carId]=(S.likes[o.carId]||0)+1;if(o.uid===S.uid)S.myLikes[o.carId]=1});S.rates={};S.myRates={};b.docs.forEach(function(d){var o=d.data(),r=S.rates[o.ownerId]||(S.rates[o.ownerId]={sum:0,n:0});r.sum+=o.stars;r.n++;if(o.uid===S.uid)S.myRates[o.ownerId]=o.stars})}catch(e){}}
 async function toggleLike(id){if(!S.uid){toast("Connectez-vous pour aimer");return}var ref=fs.collection("likes").doc(id+"_"+S.uid);try{if(S.myLikes[id])await ref.delete();else await ref.set({carId:id,uid:S.uid});await loadSocial();soft("auth")}catch(e){fail(e)}}
 async function rate(oid,n){if(!S.uid){toast("Connectez-vous pour noter");return}try{await fs.collection("ratings").doc(oid+"_"+S.uid).set({ownerId:oid,uid:S.uid,stars:n});await loadSocial();toast("Merci pour votre note");soft("auth")}catch(e){fail(e)}}
 async function report(id,b){if(!S.uid){toast("Connectez-vous pour signaler");return}try{await fs.collection("reports").doc(id+"_"+S.uid).set({carId:id,uid:S.uid,reason:"Fausse publication",at:Date.now()});b.disabled=true;b.textContent="Signalée ✓";toast("Merci, nous allons vérifier")}catch(e){fail(e)}}
 (function(){if(!window.firebase||FIREBASE_CONFIG.apiKey.indexOf("COLLEZ")===0){toast("Renseignez FIREBASE_CONFIG dans index.html");return}
 firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();
-auth.onAuthStateChanged(function(u){S.uid=u?u.uid:null;setTimeout(async function(){if(u){await loadProfile();await loadReqs()}else{S.account=null;S.follows={};S.reqs=[]}await loadSocial();soft("auth")},0)});
+auth.onAuthStateChanged(function(u){S.uid=u?u.uid:null;setTimeout(async function(){if(u){await loadProfile();await loadReqs()}else{S.account=null;S.follows={};S.reqs=[]}await loadSocial();await loadAdmin();soft("auth")},0)});
 loadCars()})();
 var ip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ip=e;document.getElementById("inst").hidden=false});
 document.getElementById("inst").onclick=function(){if(ip){ip.prompt();ip=null;this.hidden=true}};
