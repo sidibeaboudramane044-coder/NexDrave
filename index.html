@@ -195,6 +195,9 @@ async function report(id,b){if(!S.uid){toast("Connectez-vous pour signaler");ret
 firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();
 auth.onAuthStateChanged(function(u){S.uid=u?u.uid:null;setTimeout(async function(){if(u){await loadProfile();await loadReqs()}else{S.account=null;S.follows={};S.reqs=[]}await loadSocial();soft("auth")},0)});
 loadCars()})();
+var ip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ip=e;document.getElementById("inst").hidden=false});
+document.getElementById("inst").onclick=function(){if(ip){ip.prompt();ip=null;this.hidden=true}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 window.addEventListener("hashchange",render);render();
 </script>
 </body>
